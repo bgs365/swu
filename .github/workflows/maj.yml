@@ -1,0 +1,65 @@
+name: Mise à jour
+
+on:
+  schedule:
+    # 7h17 heure de Paris : 5h17 UTC en été, 6h17 UTC en hiver.
+    # Les deux horaires sont lancés ; l'étape « Heure » ne garde que celui de 7h à Paris.
+    - cron: "17 5 * * *"
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Heure
+        id: heure
+        run: |
+          h=$(TZ=Europe/Paris date +%H)
+          echo "Heure de Paris : $h"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$h" != "07" ] && [ "$h" != "08" ]; then
+            echo "lancer=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "lancer=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.heure.outputs.lancer == 'oui'
+
+      - uses: actions/setup-python@v5
+        if: steps.heure.outputs.lancer == 'oui'
+        with:
+          python-version: "3.12"
+
+      - name: Lire le site
+        if: steps.heure.outputs.lancer == 'oui'
+        run: python scraper/scrape.py
+
+      - name: Générer la page
+        if: steps.heure.outputs.lancer == 'oui'
+        run: python scraper/build.py
+
+      - uses: actions/configure-pages@v5
+        if: steps.heure.outputs.lancer == 'oui'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.heure.outputs.lancer == 'oui'
+        with:
+          path: site
+
+      - name: Publier
+        id: deploiement
+        if: steps.heure.outputs.lancer == 'oui'
+        uses: actions/deploy-pages@v4

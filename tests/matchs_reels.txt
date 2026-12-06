@@ -1,0 +1,208 @@
+J1
+40373|lun. 12/10 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|Joué|192,66|9 – 3
+40376|mar. 13/10 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|55,255|10 – 1
+40379|mar. 13/10 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|59,110|5 – 1
+40375|jeu. 15/10 · 20h30 · Stade Bertrand Dauvin|Joué|301,382|5 – 1
+40374|jeu. 15/10 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|188,137|5 – 5
+40378|ven. 16/10 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|Joué|166,29|0 – 6
+40377|ven. 09/04 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|27,117|20h00
+J2
+40381|lun. 19/10 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|Joué|137,192|0 – 4
+40386|mar. 20/10 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|29,59|9 – 2
+40385|mer. 21/10 · 19h30 · Pelouses d'Auteuil|Joué|110,27|5 – 7
+40380|jeu. 22/10 · 20h30 · Stade Bertrand Dauvin|Joué|382,66|1 – 3
+40382|jeu. 22/10 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|188,55|7 – 3
+40384|jeu. 22/10 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|255,166|1 – 4
+40383|ven. 04/06 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,301|20h00
+J3
+40388|mar. 03/11 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|55,137|4 – 3
+40392|mar. 03/11 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|59,255|9 – 7
+40393|mer. 04/11 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|27,29|6 – 1
+40389|jeu. 05/11 · 20h30 · Stade Bertrand Dauvin|Joué|192,382|3 – 3
+40387|ven. 06/11 · 20h00 · Parc départemental des sports de Marville Terrain 3|Joué|66,117|0 – 3
+40390|ven. 06/11 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|Joué|166,188|0 – 3
+40391|jeu. 11/02 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,110|21h00
+J4
+40397|lun. 09/11 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|Joué|192,55|6 – 5
+40399|mar. 10/11 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|29,301|0 – 1
+40398|jeu. 12/11 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|188,59|4 – 7
+40400|jeu. 12/11 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|255,27|1 – 8
+40395|ven. 13/11 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|Joué|166,137|2 – 2
+40396|ven. 13/11 · 20h00 · Parc départemental des sports de Marville Terrain 3|Joué|117,382|3 – 3
+40394|mer. 07/04 · 19h30 · Pelouses d'Auteuil|À venir|110,66|19h30
+J5
+40401|mar. 17/11 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|66,29|2 – 4
+40402|mar. 17/11 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|59,137|3 – 2
+40404|mar. 17/11 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|55,166|6 – 2
+40406|mer. 18/11 · 21h00 · Parc des Sports de Bobigny - terrain 5|Joué|27,188|16 – 0
+40403|jeu. 19/11 · 20h30 · Stade Bertrand Dauvin|Joué|382,110|4 – 4
+40407|jeu. 19/11 · 21h00 · Parc des Sports de Bobigny - terrain 3|Joué|301,255|5 – 0
+40405|ven. 20/11 · 20h00 · Parc départemental des sports de Marville Terrain 3|Joué|192,117|6 – 2
+J6
+40409|lun. 23/11 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|Joué|137,27|6 – 6
+40411|mar. 24/11 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|55,59|1 – 1
+40410|jeu. 26/11 · 20h30 · Stade Bertrand Dauvin|Joué|29,382|13 – 2
+40413|ven. 27/11 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|Joué|166,192|1 – 6
+40414|mar. 04/05 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|188,301|19h30
+40412|mer. 05/05 · 19h30 · Pelouses d'Auteuil|À venir|110,117|19h30
+40408|jeu. 03/06 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,66|21h00
+J7
+40421|lun. 30/11 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|Joué|192,110|8 – 2
+40415|mar. 01/12 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|66,188|2 – 11
+40417|jeu. 03/12 · 20h30 · Stade Bertrand Dauvin|Joué|382,255|9 – 1
+40419|ven. 04/12 · 20h00 · Parc départemental des sports de Marville Terrain 3|Joué|117,29|2 – 4
+40420|ven. 04/12 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|Joué|166,59|0 – 1
+40416|jeu. 14/01 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,137|21h00
+40418|mer. 02/06 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,55|21h00
+J8
+40422|lun. 07/12 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,66|20h30
+40427|mar. 08/12 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,110|19h30
+40428|mar. 08/12 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,192|19h30
+40423|jeu. 10/12 · 20h30 · Stade Bertrand Dauvin|À venir|188,382|20h30
+40424|jeu. 10/12 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,55|21h00
+40425|ven. 11/12 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|255,117|20h00
+40426|ven. 11/12 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,27|20h00
+J9
+40429|mar. 15/12 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,55|19h30
+40433|mer. 16/12 · 19h30 · Pelouses d'Auteuil|À venir|110,255|19h30
+40434|mer. 16/12 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,59|21h00
+40430|jeu. 17/12 · 20h30 · Stade Bertrand Dauvin|À venir|382,137|20h30
+40432|jeu. 17/12 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,166|21h00
+40431|ven. 18/12 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,188|20h00
+40435|mar. 06/04 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,192|19h30
+J10
+40442|lun. 18/01 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,27|20h30
+40440|mar. 19/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,301|19h30
+40439|mer. 20/01 · 19h30 · Pelouses d'Auteuil|À venir|110,188|19h30
+40438|jeu. 21/01 · 20h30 · Stade Bertrand Dauvin|À venir|55,382|20h30
+40441|jeu. 21/01 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,29|21h00
+40436|ven. 22/01 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,66|20h00
+40437|ven. 22/01 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|137,117|20h00
+J11
+40448|jeu. 29/10 · 21h00 · Parc des Sports de Bobigny - terrain 3|Joué|301,27|2 – 2
+40444|lun. 25/01 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,110|20h30
+40443|mar. 26/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,59|19h30
+40445|jeu. 28/01 · 20h30 · Stade Bertrand Dauvin|À venir|382,166|20h30
+40447|jeu. 28/01 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,29|21h00
+40449|jeu. 28/01 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,192|21h00
+40446|ven. 29/01 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,55|20h00
+J12
+40456|lun. 01/02 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,301|20h30
+40451|mar. 02/02 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,137|19h30
+40453|mar. 02/02 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,110|19h30
+40450|mer. 03/02 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,66|21h00
+40452|jeu. 04/02 · 20h30 · Stade Bertrand Dauvin|À venir|59,382|20h30
+40455|jeu. 04/02 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,188|21h00
+40454|ven. 05/02 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|166,117|20h00
+J13
+40458|lun. 15/02 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,255|20h30
+40457|mar. 16/02 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,301|19h30
+40460|mar. 16/02 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,55|19h30
+40459|jeu. 18/02 · 20h30 · Stade Bertrand Dauvin|À venir|382,27|20h30
+40463|jeu. 18/02 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,192|21h00
+40461|ven. 19/02 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,59|20h00
+40462|ven. 19/02 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,110|20h00
+J14
+40465|lun. 22/02 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,188|20h30
+40464|mar. 23/02 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,192|19h30
+40469|mar. 23/02 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,166|19h30
+40470|mer. 24/02 · 19h30 · Pelouses d'Auteuil|À venir|110,59|19h30
+40466|jeu. 25/02 · 20h30 · Stade Bertrand Dauvin|À venir|382,301|20h30
+40467|jeu. 25/02 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,55|21h00
+40468|ven. 26/02 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,27|20h00
+J15
+40477|mer. 06/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,29|19h30
+40472|lun. 01/03 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,137|20h30
+40473|mar. 02/03 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,188|19h30
+40476|mer. 03/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,110|21h00
+40471|jeu. 04/03 · 20h30 · Stade Bertrand Dauvin|À venir|66,382|20h30
+40474|ven. 05/03 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|301,117|20h00
+40475|ven. 05/03 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,255|20h00
+J16
+40481|mar. 09/02 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|188,166|19h30
+40479|lun. 08/03 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,55|20h30
+40484|mar. 09/03 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,27|19h30
+40482|mer. 10/03 · 19h30 · Pelouses d'Auteuil|À venir|110,301|19h30
+40480|jeu. 11/03 · 20h30 · Stade Bertrand Dauvin|À venir|382,192|20h30
+40483|jeu. 11/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,59|21h00
+40478|ven. 12/03 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,66|20h00
+J17
+40490|mer. 07/10 · 20h30 · Parc Sportif parisien de Puteaux (Terrain nº2)|Joué|301,29|4 – 1
+40486|lun. 15/03 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,166|20h30
+40485|mar. 16/03 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,110|19h30
+40488|mar. 16/03 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,192|19h30
+40489|mar. 16/03 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,188|19h30
+40491|mer. 17/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,255|21h00
+40487|jeu. 18/03 · 20h30 · Stade Bertrand Dauvin|À venir|382,117|20h30
+J18
+40493|lun. 22/03 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,59|20h30
+40492|mar. 23/03 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,66|19h30
+40494|jeu. 25/03 · 20h30 · Stade Bertrand Dauvin|À venir|110,382|20h30
+40497|jeu. 25/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,27|21h00
+40498|jeu. 25/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,301|21h00
+40495|ven. 26/03 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,55|20h00
+40496|ven. 26/03 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,192|20h00
+J19
+40499|mer. 28/10 · 19h30 · Parc des Sports de Bobigny - terrain 2|Joué|66,255|8 – 2
+40502|mar. 12/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,55|19h30
+40500|mer. 31/03 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,137|21h00
+40501|jeu. 01/04 · 20h30 · Stade Bertrand Dauvin|À venir|382,29|20h30
+40503|ven. 02/04 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,110|20h00
+40505|jeu. 08/04 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,188|21h00
+40504|lun. 03/05 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,166|20h30
+J20
+40507|lun. 12/04 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,301|20h30
+40509|mar. 13/04 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,27|19h30
+40511|mar. 13/04 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,166|19h30
+40512|mer. 14/04 · 19h30 · Pelouses d'Auteuil|À venir|110,192|19h30
+40508|jeu. 15/04 · 20h30 · Stade Bertrand Dauvin|À venir|255,382|20h30
+40506|jeu. 15/04 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,66|21h00
+40510|ven. 16/04 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|29,117|20h00
+J21
+40519|lun. 19/04 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,59|20h30
+40513|mar. 20/04 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,137|19h30
+40515|mar. 20/04 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,301|19h30
+40518|mer. 21/04 · 19h30 · Pelouses d'Auteuil|À venir|110,29|19h30
+40517|mer. 21/04 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,166|21h00
+40514|jeu. 22/04 · 20h30 · Stade Bertrand Dauvin|À venir|382,188|20h30
+40516|ven. 23/04 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,255|20h00
+J22
+40526|lun. 26/04 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,29|20h30
+40520|mar. 27/04 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|55,66|19h30
+40525|mar. 27/04 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,27|19h30
+40521|jeu. 29/04 · 20h30 · Stade Bertrand Dauvin|À venir|137,382|20h30
+40524|jeu. 29/04 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,110|21h00
+40522|ven. 30/04 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|188,117|20h00
+40523|ven. 30/04 · 20h00 · Parc interdépartemental des sports de Marville (Collectif F.A)|À venir|166,301|20h00
+J23
+40532|mar. 12/01 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,255|19h30
+40527|mar. 11/05 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,166|19h30
+40533|mer. 12/05 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,192|21h00
+40529|jeu. 13/05 · 20h30 · Stade Bertrand Dauvin|À venir|382,55|20h30
+40530|jeu. 13/05 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,110|21h00
+40531|jeu. 13/05 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,59|21h00
+40528|ven. 14/05 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,137|20h00
+J24
+40540|lun. 04/01 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,255|20h30
+40534|mar. 18/05 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|59,66|19h30
+40538|mar. 18/05 · 19h30 · Parc des Sports de Bobigny - terrain 3|À venir|29,188|19h30
+40535|mer. 19/05 · 19h30 · Pelouses d'Auteuil|À venir|110,137|19h30
+40539|mer. 19/05 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|27,301|21h00
+40536|jeu. 20/05 · 20h30 · Stade Bertrand Dauvin|À venir|166,382|20h30
+40537|ven. 21/05 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|55,117|20h00
+J25
+40541|mar. 12/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|66,27|19h30
+40542|lun. 24/05 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|137,29|20h30
+40544|mer. 26/05 · 19h30 · Pelouses d'Auteuil|À venir|110,55|19h30
+40543|jeu. 27/05 · 20h30 · Stade Bertrand Dauvin|À venir|382,59|20h30
+40546|jeu. 27/05 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|188,255|21h00
+40547|jeu. 27/05 · 21h00 · Parc des Sports de Bobigny - terrain 3|À venir|301,192|21h00
+40545|ven. 28/05 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|117,166|20h00
+J26
+40551|mar. 27/10 · 19h30 · Parc des Sports de Bobigny - terrain 3|Joué|55,29|1 – 3
+40548|mar. 05/01 · 19h30 · Parc des Sports de Bobigny - terrain 2|À venir|301,66|19h30
+40550|jeu. 07/01 · 20h30 · Stade Bertrand Dauvin|À venir|27,382|20h30
+40553|mer. 13/01 · 19h30 · Pelouses d'Auteuil|À venir|110,166|19h30
+40549|mer. 10/02 · 21h00 · Parc des Sports de Bobigny - terrain 5|À venir|255,137|21h00
+40552|ven. 12/02 · 20h00 · Parc départemental des sports de Marville Terrain 3|À venir|59,117|20h00
+40554|lun. 31/05 · 20h30 · Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)|À venir|192,188|20h30
