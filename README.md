@@ -1,5 +1,7 @@
 # Suivi de Seven Wonderz United (Foot à 7)
 
+**Page en ligne : https://bgs365.github.io/swu/**
+
 Page publique mise à jour automatiquement chaque matin vers 7h17 (heure de Paris),
 à partir du site [football-loisir-amateur.fr](https://football-loisir-amateur.fr)
 (championnat Foot à 7 semaine, 6ème division, saison 2026-2027).
