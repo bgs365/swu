@@ -95,315 +95,302 @@ def main():
             ecarts.append(f"{l['equipe']} : " + ", ".join(diff))
     alertes = list(d.get("alertes_lecture", [])) + ecarts
 
-    # ------------------------------------------------------------ données utiles
+    # ------------------------------------------------------------ outils d'affichage
+    def nom(tid):
+        return e(JOLIS.get(tid) or noms.get(tid, str(tid)))
+
+    def rang_de(tid):
+        return off.get(tid, {}).get("rang")
+
     def forme(tid, n=5):
         ms = [m for m in joues if tid in (m["dom_id"], m["ext_id"])]
         return [(resultat(m, tid), m) for m in ms[-n:]]
 
-    def pastilles(tid, n=5):
-        out = []
-        for r, m in forme(tid, n):
-            p, c = buts(m, tid)
-            _, adv = adversaire(m, tid)
-            out.append(f'<span class="f f{r}" title="{e(f"{p}-{c} contre {adv}")}">{"V" if r == "V" else "N" if r == "N" else "D"}</span>')
-        return "".join(out) or '<span class="muted">—</span>'
+    def lettre(r):
+        return "V" if r == "V" else "N" if r == "N" else "D"
+
+    def classe(r):
+        return "v" if r == "V" else "n" if r == "N" else "d"
+
+    def mini_forme(tid):
+        f = forme(tid)
+        if not f:
+            return '<span class="sub">—</span>'
+        return '<span class="fm">' + "".join(
+            f'<i class="{classe(r)}" title="{e(score_txt(m, tid))}">{lettre(r)}</i>' for r, m in f) + "</span>"
+
+    def score_txt(m, tid):
+        p, c = buts(m, tid)
+        return f"{p}–{c} contre {JOLIS.get(adversaire(m, tid)[0]) or adversaire(m, tid)[1]}"
+
+    def dom_ext(m):
+        return "Dom" if m["dom_id"] == moi else "Ext"
+
+    def heure(d):
+        return f"{d.hour:02d}:{d.minute:02d}" if d else ""
+
+    def jour(d):
+        return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]}" if d else "date inconnue"
 
     mes_matchs = [m for m in matchs if moi in (m["dom_id"], m["ext_id"])]
     mes_joues = [m for m in mes_matchs if m["joue"]]
-    a_venir = [m for m in matchs if not m["joue"]]
     mon = off.get(moi, {})
     rang, points, j = mon.get("rang"), mon.get("points") or 0, mon.get("joues") or 0
     ppm = points / j if j else 0
     restants = NB_MATCHS_SAISON - j
     projection = round(ppm * NB_MATCHS_SAISON)
     maximum = points + 4 * restants
+    nb_eq = len(officiel)
 
-    def nom_court(tid):
-        return e(noms.get(tid, str(tid)))
+    def proj(l):
+        return round(l["points"] / l["joues"] * NB_MATCHS_SAISON) if l["joues"] else 0
 
-    def cls_moi(tid):
-        return ' class="moi"' if tid == moi else ""
+    def ppm_de(l):
+        return l["points"] / l["joues"] if l["joues"] else 0
+
+    tous_max = {l["id"]: (l["points"] or 0) + 4 * (NB_MATCHS_SAISON - (l["joues"] or 0)) for l in officiel}
+    par_ppm = sorted(officiel, key=lambda l: (-ppm_de(l), l["rang"] or 99))
+    par_proj = sorted(officiel, key=lambda l: (-proj(l), -(l["points"] or 0)))
+    rang_ppm = next((i + 1 for i, l in enumerate(par_ppm) if l["id"] == moi), None)
+    rang_proj = next((i + 1 for i, l in enumerate(par_proj) if l["id"] == moi), None)
+    menaces = sum(1 for tid, mx in tous_max.items() if tid != moi and mx >= points)
+    pts_5e = sorted([l["points"] or 0 for l in officiel], reverse=True)[NB_MONTEES - 1] if nb_eq >= NB_MONTEES else 0
+
+    # ------------------------------------------------------------ titre et chapeau (tirés des chiffres)
+    if menaces < NB_MONTEES:
+        suite = "la montée est assurée"
+    elif maximum < pts_5e:
+        suite = "la montée n'est plus possible"
+    else:
+        suite = "la montée encore à jouer"
+    place = "en tête" if rang == 1 else f"{rang}e" if rang else ""
+    titre = f"{nom(moi)} {place}, {suite}"
+    if rang == 1 and nb_eq > 1:
+        ecart = points - (officiel[1]["points"] or 0)
+        rel = f"{signe(ecart)} sur le 2e"
+    elif rang and rang > 1:
+        ecart = (officiel[0]["points"] or 0) - points
+        rel = f"à {ecart} point{'s' if ecart > 1 else ''} du 1er"
+    else:
+        rel = ""
+    chapeau = f"{rang}{'ers' if rang == 1 else 'es'} avec {points} points en {j} matchs, {rel}. "
+    if rang_ppm:
+        chapeau += f"Aux points par match ({fnum(ppm)}), l'équipe est {rang_ppm}{'re' if rang_ppm == 1 else 'e'}. "
+    if rang_proj:
+        dedans = "dans les places de montée" if rang_proj <= NB_MONTEES else "hors des places de montée"
+        chapeau += f"À ce rythme, elle finirait {rang_proj}{'re' if rang_proj == 1 else 'e'} avec {projection} points, {dedans}."
 
     # ------------------------------------------------------------ graphique points par match
-    lignes_ppm = sorted(
-        [(l["points"] / l["joues"] if l["joues"] else 0, l) for l in officiel],
-        key=lambda x: (-x[0], x[1]["rang"] or 99),
-    )
-    max_ppm = 4.0
-    h_barre, larg_nom, larg = 22, 0, 100
-    svg = [f'<svg class="graph" viewBox="0 0 340 {len(lignes_ppm) * h_barre + 42}" role="img" aria-label="Points par match de chaque équipe">']
-    for i, (v, l) in enumerate(lignes_ppm):
-        y = 20 + i * h_barre + (14 if i >= NB_MONTEES else 0)
-        w = 180 * v / max_ppm
-        couleur = "var(--moi)" if l["id"] == moi else "var(--barre)"
-        svg.append(f'<text x="128" y="{y + 14}" text-anchor="end" class="gt{" gmoi" if l["id"] == moi else ""}">{e(l["equipe"][:20])}</text>')
-        svg.append(f'<rect x="134" y="{y + 3}" width="{w:.1f}" height="15" rx="3" fill="{couleur}"/>')
-        svg.append(f'<text x="{138 + w:.1f}" y="{y + 15}" class="gv">{fnum(v)}</text>')
+    lignes = []
+    for i, l in enumerate(par_ppm):
+        v = ppm_de(l)
+        us = " us" if l["id"] == moi else ""
+        lignes.append(f'<div class="row{us}"><span class="t">{nom(l["id"])}</span><span class="bar"><i style="width:{v / 4 * 100:.1f}%;animation-delay:{i * 40}ms"></i></span><span class="v">{fnum(v)}</span></div>')
         if i == NB_MONTEES - 1:
-            ly = y + h_barre + 2
-            svg.append(f'<line x1="0" x2="340" y1="{ly}" y2="{ly}" class="gl"/>')
-            svg.append(f'<text x="338" y="{ly + 10}" text-anchor="end" class="glt">▲ zone de montée ({NB_MONTEES} places)</text>')
-    for k in range(5):
-        x = 134 + 180 * k / max_ppm
-        svg.append(f'<text x="{x:.1f}" y="12" text-anchor="middle" class="ga">{k}</text>')
-    svg.append("</svg>")
-    graphique_ppm = "".join(svg)
+            lignes.append(f'<div class="cut"><span>{NB_MONTEES} places de montée</span></div>')
 
-    # ------------------------------------------------------------ bandeau
-    bilan = f"{mon.get('gagnes', 0)}V {mon.get('nuls', 0)}N {mon.get('perdus', 0)}D"
-    bandeau = f"""
-<header class="bandeau">
-  <div class="titre"><span class="maillot" aria-hidden="true"></span><div><h1>{e(noms.get(moi, ''))}</h1>
-  <p>Foot à 7 semaine · 6ème division · saison 2026-2027</p></div></div>
-  <div class="chiffres">
-    <div><b>{rang if rang else '—'}<small>{'er' if rang == 1 else 'e'}</small></b><span>rang</span></div>
-    <div><b>{points}</b><span>points</span></div>
-    <div><b>{bilan}</b><span>bilan ({j} joués)</span></div>
-    <div><b>{signe(mon.get('diff') or 0)}</b><span>diff. de buts</span></div>
-    <div><b>{projection}</b><span>projection fin de saison<br>({fnum(ppm)} pts/match × {NB_MATCHS_SAISON})</span></div>
-    <div><b>{maximum}</b><span>maximum possible<br>({restants} matchs restants)</span></div>
-  </div>
-  <div class="carte-noire"><h2>Points par match, toutes les équipes</h2>{graphique_ppm}</div>
-</header>"""
+    if nb_eq > 1 and rang == 1:
+        note_pts = f"{signe(points - (officiel[1]['points'] or 0))} sur {nom(officiel[1]['id'])}"
+    elif rang and rang > 1:
+        note_pts = f"{(officiel[0]['points'] or 0) - points} de retard sur {nom(officiel[0]['id'])}"
+    else:
+        note_pts = ""
+    hero = f"""<header class="band hero"><div class="wrap">
+<p class="eyebrow">Football Loisir Amateur · Foot à 7 semaine · 6ème division · Saison 2026-2027</p>
+<h1>{titre}</h1>
+<p class="lead">{e(chapeau)}</p>
+<div class="hgrid"><div class="kpis">
+<div class="kpi"><div class="l">Classement</div><div class="big">{rang or '—'}<small> / {nb_eq}</small></div><div class="n">Les {NB_MONTEES} premiers montent</div></div>
+<div class="kpi"><div class="l">Points</div><div class="big">{points}</div><div class="n">{note_pts}</div></div>
+<div class="kpi"><div class="l">Bilan G · N · P</div><div class="big">{mon.get('gagnes', 0)}·{mon.get('nuls', 0)}·{mon.get('perdus', 0)}</div><div class="n">Victoire 4 pts, nul 2, défaite 1</div></div>
+<div class="kpi"><div class="l">Différence de buts</div><div class="big">{signe(mon.get('diff') or 0)}</div><div class="n">{mon.get('bp', 0)} marqués · {mon.get('bc', 0)} encaissés</div></div>
+<div class="kpi"><div class="l">Projection</div><div class="big">{projection}<small> pts</small></div><div class="n">au rythme actuel, sur {NB_MATCHS_SAISON} matchs</div></div>
+<div class="kpi"><div class="l">Maximum possible</div><div class="big">{maximum}<small> pts</small></div><div class="n">{restants} matchs restants</div></div>
+</div>
+<div class="board"><h3>Points par match</h3><p>La mesure qui compte quand les équipes n'ont pas joué autant de matchs</p>
+{"".join(lignes)}
+</div></div></div></header>"""
 
-    # ------------------------------------------------------------ prochain match
+    # ------------------------------------------------------------ alerte
+    bloc_alerte = ""
+    if alertes:
+        bloc_alerte = ('<section class="band" style="padding-bottom:0"><div class="wrap"><div class="card alerte"><h2>Données à vérifier</h2>'
+                       "<p>Les matchs lus sur le site ne redonnent pas exactement le classement officiel, ou une page n'a pas pu être lue. "
+                       'Le classement affiché reste celui du site. Détails : <a href="debug/resume.txt">diagnostic</a>.</p><ul>'
+                       + "".join(f"<li>{e(a)}</li>" for a in alertes) + "</ul></div></div></section>")
+
+    # ------------------------------------------------------------ prochain match et forme
     prochains = [m for m in mes_matchs if not m["joue"] and dt(m) and dt(m) >= maintenant - timedelta(hours=3)]
     en_attente = [m for m in mes_matchs if not m["joue"] and dt(m) and dt(m) < maintenant - timedelta(hours=3)]
     if prochains:
         m = prochains[0]
-        adv_id, adv = adversaire(m, moi)
-        lieu = "Domicile" if m["dom_id"] == moi else "Extérieur"
+        adv_id, _ = adversaire(m, moi)
         o = off.get(adv_id, {})
-        info_adv = f"{o.get('rang')}e, {o.get('points')} pts, forme {pastilles(adv_id)}" if o else ""
-        jours = (dt(m).date() - maintenant.date()).days
-        quand = "aujourd'hui" if jours == 0 else "demain" if jours == 1 else f"dans {jours} jours"
-        bloc_prochain = f"""<section class="carte"><h2>Prochain match</h2>
-<p class="gros">{e(noms[moi])} <span class="vs">contre</span> {e(adv)}</p>
-<p><b>{fdate(dt(m))}</b> ({quand}) · {lieu} · journée {m['journee']}</p>
-<p class="muted">{e(m.get('lieu') or '')}</p>
-<p>Adversaire : {info_adv}</p></section>"""
+        info = f"Adversaire {o.get('rang')}e sur {nb_eq}, {o.get('points')} pts en {o.get('joues')} matchs, forme {mini_forme(adv_id)}" if o else ""
+        bloc_prochain = f"""<div class="card nxt"><h2>Prochain match</h2><div class="d">{jour(dt(m))} · {heure(dt(m))} · journée {m['journee']}</div>
+<div class="big">contre {nom(adv_id)}</div>
+<div class="m">{"À domicile" if m["dom_id"] == moi else "À l'extérieur"} · {e(lieu_court(m.get('lieu')))}</div>
+<div class="m">{info}</div></div>"""
     else:
-        bloc_prochain = '<section class="carte"><h2>Prochain match</h2><p class="muted">Aucun match à venir trouvé sur le site.</p></section>'
+        bloc_prochain = '<div class="card nxt"><h2>Prochain match</h2><p class="sub">Aucun match à venir trouvé sur le site.</p></div>'
     if en_attente:
-        bloc_prochain += '<section class="carte"><h2>Résultat pas encore publié</h2><ul class="liste">' + "".join(
-            f"<li>{fdate(dt(m))} · J{m['journee']} · {e(m['dom'])} – {e(m['ext'])}</li>" for m in en_attente) + "</ul></section>"
+        bloc_prochain += ('<div class="card"><h2>Résultat pas encore publié</h2><p class="sub">Match passé dont le score n\'est pas encore sur le site</p><ul class="plain">'
+                          + "".join(f"<li>{jour(dt(m))} · J{m['journee']} · contre {nom(adversaire(m, moi)[0])}</li>" for m in en_attente) + "</ul></div>")
 
-    # ------------------------------------------------------------ forme
-    lignes_forme = []
-    for r, m in reversed(forme(moi)):
-        p, c = buts(m, moi)
-        _, adv = adversaire(m, moi)
-        lignes_forme.append(f'<li><span class="f f{r}">{"V" if r == "V" else "N" if r == "N" else "D"}</span> <b>{p}-{c}</b> contre {e(adv)} <span class="muted">· {fdate(dt(m), False)} · {"dom." if m["dom_id"] == moi else "ext."}</span></li>')
-    bloc_forme = f'<section class="carte"><h2>Forme : 5 derniers matchs</h2><ul class="liste">{"".join(lignes_forme) or "<li class=muted>Aucun match joué</li>"}</ul></section>'
+    f5 = forme(moi)
+    bloc_forme = ('<div class="card"><h2>Forme</h2><p class="sub">5 derniers matchs, du plus ancien au plus récent</p><div class="pills">'
+                  + "".join(f'<b class="{classe(r)}" title="{e(score_txt(m, moi))}">{lettre(r)}</b>' for r, m in f5)
+                  + f'</div><p class="sub" style="margin-top:12px">{" · ".join(e(score_txt(m, moi).replace(" contre ", " ")) for r, m in f5) or "Aucun match joué"}</p></div>')
 
-    # ------------------------------------------------------------ 7 prochains jours
-    semaine = [m for m in a_venir if dt(m) and maintenant - timedelta(hours=3) <= dt(m) <= maintenant + timedelta(days=7)]
-    bloc_semaine = '<section class="carte"><h2>Matchs des 7 prochains jours</h2>' + (
-        '<ul class="liste">' + "".join(
-            f'<li{cls_moi(moi) if moi in (m["dom_id"], m["ext_id"]) else ""}><b>{fdate(dt(m))}</b> · J{m["journee"]}<br>{e(m["dom"])} – {e(m["ext"])}<br><span class="muted">{e(m.get("lieu") or "")}</span></li>'
-            for m in semaine) + "</ul>" if semaine else '<p class="muted">Aucun match prévu.</p>') + "</section>"
+    semaine = [m for m in matchs if not m["joue"] and dt(m) and maintenant - timedelta(hours=3) <= dt(m) <= maintenant + timedelta(days=7)]
+    if semaine:
+        lignes = "".join(
+            f'<tr{" class=us" if moi in (m["dom_id"], m["ext_id"]) else ""}><td>{jour(dt(m))}</td><td>{heure(dt(m))}</td>'
+            f'<td class="r">{nom(m["dom_id"])}</td><td class="c">{rang_de(m["dom_id"]) or "–"} – {rang_de(m["ext_id"]) or "–"}</td><td>{nom(m["ext_id"])}</td></tr>'
+            for m in semaine)
+        bloc_semaine = f"""<div class="card wide"><h2>Les 7 prochains jours</h2><p class="sub">Les matchs de la division d'ici 7 jours, avec le rang actuel de chaque équipe</p><div class="scroll"><table><thead><tr><th>Date</th><th>Heure</th><th class="r">Domicile</th><th class="c">Rangs</th><th>Extérieur</th></tr></thead><tbody>
+{lignes}</tbody></table></div></div>"""
+    else:
+        bloc_semaine = '<div class="card wide"><h2>Les 7 prochains jours</h2><p class="sub">Aucun match prévu dans la division d\'ici 7 jours.</p></div>'
 
-    # ------------------------------------------------------------ stats division
+    # ------------------------------------------------------------ la division
     total_buts = sum(m["score_dom"] + m["score_ext"] for m in joues)
-    v_dom = sum(1 for m in joues if m["score_dom"] > m["score_ext"])
-    v_ext = sum(1 for m in joues if m["score_dom"] < m["score_ext"])
-    nuls = len(joues) - v_dom - v_ext
+    cartes = [f'<div class="card"><div class="sub" style="margin:0">Matchs joués</div><div class="big" style="font-size:40px">{len(joues)}</div><div class="sub" style="margin:0">sur {len(matchs)}</div></div>']
+    if joues:
+        cartes.append(f'<div class="card"><div class="sub" style="margin:0">Buts par match</div><div class="big" style="font-size:40px">{fnum(total_buts / len(joues), 1)}</div><div class="sub" style="margin:0">{total_buts} buts au total</div></div>')
+    attaque = max(officiel, key=lambda l: l["bp"] or 0)
+    defense = min([l for l in officiel if l["joues"]] or officiel, key=lambda l: ((l["bc"] or 0) / (l["joues"] or 1), l["bc"] or 0))
+    cartes.append(f'<div class="card"><div class="sub" style="margin:0">Meilleure attaque</div><div class="big" style="font-size:26px">{nom(attaque["id"])}</div><div class="sub" style="margin:0">{attaque["bp"]} buts marqués</div></div>')
+    cartes.append(f'<div class="card"><div class="sub" style="margin:0">Meilleure défense</div><div class="big" style="font-size:26px">{nom(defense["id"])}</div><div class="sub" style="margin:0">{defense["bc"]} buts encaissés en {defense["joues"]} matchs</div></div>')
     if joues:
         large = max(joues, key=lambda m: (abs(m["score_dom"] - m["score_ext"]), m["score_dom"] + m["score_ext"]))
-        prolifique = max(joues, key=lambda m: (m["score_dom"] + m["score_ext"]))
-    attaque = max(officiel, key=lambda l: l["bp"] or 0)
-    defense = min([l for l in officiel if l["joues"]] or officiel, key=lambda l: (l["bc"] or 0) / (l["joues"] or 1))
-    bloc_stats = f"""<section class="carte"><h2>Statistiques de la division</h2>
-<div class="kpis">
-<div><b>{len(joues)}/{len(matchs)}</b><span>matchs joués</span></div>
-<div><b>{total_buts}</b><span>buts</span></div>
-<div><b>{fnum(total_buts / len(joues), 1) if joues else '—'}</b><span>buts par match</span></div>
-<div><b>{v_dom} / {nuls} / {v_ext}</b><span>victoires dom. / nuls / victoires ext.</span></div>
-</div>
-<ul class="liste">
-{f"<li>Plus large écart : {e(large['dom'])} {large['score_dom']}-{large['score_ext']} {e(large['ext'])} <span class=muted>(J{large['journee']})</span></li>" if joues else ''}
-{f"<li>Match le plus prolifique : {e(prolifique['dom'])} {prolifique['score_dom']}-{prolifique['score_ext']} {e(prolifique['ext'])} <span class=muted>(J{prolifique['journee']})</span></li>" if joues else ''}
-<li>Meilleure attaque : {e(attaque['equipe'])} ({attaque['bp']} buts)</li>
-<li>Meilleure défense (par match) : {e(defense['equipe'])} ({defense['bc']} encaissés en {defense['joues']} matchs)</li>
-</ul></section>"""
+        cartes.append(f'<div class="card"><div class="sub" style="margin:0">Plus large score</div><div class="big" style="font-size:40px">{large["score_dom"]}–{large["score_ext"]}</div><div class="sub" style="margin:0">{nom(large["dom_id"])} – {nom(large["ext_id"])}</div></div>')
 
-    # ------------------------------------------------------------ classement complet
     lignes = []
     for l in officiel:
-        monte = " monte" if (l["rang"] or 99) <= NB_MONTEES else ""
+        cls = []
+        if l["id"] == moi:
+            cls.append("us")
+        if l["rang"] == NB_MONTEES:
+            cls.append("cut")
         lignes.append(
-            f'<tr class="{"moi" if l["id"] == moi else ""}{monte}"><td>{l["rang"]}</td><td class="eq">{e(l["equipe"])}</td>'
-            f'<td><b>{l["points"]}</b></td><td>{l["joues"]}</td><td>{fnum(l["points"] / l["joues"]) if l["joues"] else "—"}</td>'
-            f'<td class="opt">{l["gagnes"]}</td><td class="opt">{l["nuls"]}</td><td class="opt">{l["perdus"]}</td>'
-            f'<td class="opt">{l["bp"]}</td><td class="opt">{l["bc"]}</td><td>{signe(l["diff"] or 0)}</td>'
-            f'<td class="forme">{pastilles(l["id"])}</td></tr>')
-    bloc_classement = f"""<section class="carte large"><h2>Classement</h2>
-<div class="defile"><table class="tab"><thead><tr><th>#</th><th class="eq">Équipe</th><th>Pts</th><th>J</th><th>Pts/M</th>
-<th class="opt">G</th><th class="opt">N</th><th class="opt">P</th><th class="opt">BP</th><th class="opt">BC</th><th>Diff</th><th>Forme</th></tr></thead>
-<tbody>{"".join(lignes)}</tbody></table></div>
-<p class="muted">Classement officiel du site. Les {NB_MONTEES} premiers (fond vert) montent. Victoire 4 pts, nul 2, défaite 1, forfait 0.</p></section>"""
+            f'<tr class="{" ".join(cls)}"><td>{l["rang"]}</td><td>{nom(l["id"])}</td><td class="r w">{l["points"]}</td><td class="r">{l["joues"]}</td>'
+            f'<td class="r">{l["gagnes"]}</td><td class="r">{l["nuls"]}</td><td class="r">{l["perdus"]}</td><td class="r">{l["bp"]}</td><td class="r">{l["bc"]}</td>'
+            f'<td class="r">{signe(l["diff"] or 0)}</td><td class="r">{fnum(ppm_de(l))}</td><td>{mini_forme(l["id"])}</td></tr>')
+    bloc_classement = f"""<div class="card wide"><h2>Classement</h2><p class="sub">Trait pointillé : limite des {NB_MONTEES} places de montée. Forme : le plus récent à droite.</p><div class="scroll"><table><thead><tr><th>#</th><th>Équipe</th><th class="r">Pts</th><th class="r">J</th><th class="r">G</th><th class="r">N</th><th class="r">P</th><th class="r">BP</th><th class="r">BC</th><th class="r">Diff</th><th class="r">Pts/M</th><th>Forme</th></tr></thead><tbody>
+{"".join(lignes)}</tbody></table></div></div>"""
 
-    # ------------------------------------------------------------ course à la montée
     lignes = []
-    tous_max = {l["id"]: (l["points"] or 0) + 4 * (NB_MATCHS_SAISON - (l["joues"] or 0)) for l in officiel}
-    pts_5e = sorted([l["points"] or 0 for l in officiel], reverse=True)[NB_MONTEES - 1] if len(officiel) >= NB_MONTEES else 0
-    for l in officiel:
-        p = l["points"] or 0
-        rest = NB_MATCHS_SAISON - (l["joues"] or 0)
-        proj = round(p / l["joues"] * NB_MATCHS_SAISON) if l["joues"] else 0
-        menaces = sum(1 for tid, mx in tous_max.items() if tid != l["id"] and mx >= p)
-        if menaces < NB_MONTEES:
-            etat = '<span class="tag ok">montée assurée</span>'
-        elif tous_max[l["id"]] < pts_5e:
-            etat = '<span class="tag non">ne peut plus monter</span>'
-        else:
-            etat = '<span class="tag">en course</span>'
-        lignes.append(f'<tr{cls_moi(l["id"])}><td>{l["rang"]}</td><td class="eq">{e(l["equipe"])}</td><td>{p}</td><td>{rest}</td>'
-                      f'<td>{tous_max[l["id"]]}</td><td>{proj}</td><td>{signe(p - pts_5e)}</td><td>{etat}</td></tr>')
-    bloc_course = f"""<section class="carte large"><h2>Course à la montée</h2>
-<div class="defile"><table class="tab"><thead><tr><th>#</th><th class="eq">Équipe</th><th>Pts</th><th>Matchs restants</th><th>Max possible</th><th>Projection</th><th>Écart avec le 5e</th><th>État</th></tr></thead>
-<tbody>{"".join(lignes)}</tbody></table></div>
-<p class="muted">Projection = points par match × {NB_MATCHS_SAISON}. Max possible = points actuels + 4 × matchs restants.
-« Montée assurée » : moins de {NB_MONTEES} autres équipes peuvent encore atteindre ce total. Les équipes n'ont pas toutes joué le même nombre de matchs.</p></section>"""
+    for i, l in enumerate(par_proj):
+        cls = []
+        if l["id"] == moi:
+            cls.append("us")
+        if i == NB_MONTEES - 1:
+            cls.append("cut")
+        lignes.append(f'<tr class="{" ".join(cls)}"><td>{i + 1}</td><td>{nom(l["id"])}</td><td class="r">{l["points"]}</td><td class="r">{NB_MATCHS_SAISON - (l["joues"] or 0)}</td>'
+                      f'<td class="r w">{proj(l)}</td><td class="r">{tous_max[l["id"]]}</td></tr>')
+    bloc_course = f"""<div class="card wide"><h2>Course à la montée</h2><p class="sub">Classé par projection : points par match actuels × {NB_MATCHS_SAISON} matchs. Maximum : points actuels + 4 par match restant. Une indication, pas une prévision.</p><div class="scroll"><table><thead><tr><th>#</th><th>Équipe</th><th class="r">Pts</th><th class="r">Restants</th><th class="r">Projection</th><th class="r">Maximum</th></tr></thead><tbody>
+{"".join(lignes)}</tbody></table></div></div>"""
 
-    # ------------------------------------------------------------ buts match par match
+    # ------------------------------------------------------------ détail de mon équipe
     if mes_joues:
         mx = max(max(buts(m, moi)) for m in mes_joues) or 1
-        n = len(mes_joues)
-        larg_col = max(18, 300 // n)
-        w = n * larg_col + 30
-        g = [f'<svg class="graph" viewBox="0 0 {w} 170" role="img" aria-label="Buts marqués et encaissés par match">',
-             '<line x1="24" x2="100%" y1="80" y2="80" class="gl0"/>']
-        for i, m in enumerate(mes_joues):
+        barres, etiquettes = [], []
+        for m in mes_joues:
             p, c = buts(m, moi)
-            x = 28 + i * larg_col
-            hp, hc = 70 * p / mx, 70 * c / mx
-            bw = larg_col - 6
-            g.append(f'<rect x="{x}" y="{80 - hp:.1f}" width="{bw}" height="{hp:.1f}" rx="2" fill="var(--pour)"><title>{p} marqués contre {e(adversaire(m, moi)[1])}</title></rect>')
-            g.append(f'<rect x="{x}" y="80" width="{bw}" height="{hc:.1f}" rx="2" fill="var(--contre)"><title>{c} encaissés contre {e(adversaire(m, moi)[1])}</title></rect>')
-            g.append(f'<text x="{x + bw / 2:.1f}" y="{78 - hp:.1f}" text-anchor="middle" class="gv">{p}</text>')
-            g.append(f'<text x="{x + bw / 2:.1f}" y="{92 + hc:.1f}" text-anchor="middle" class="gv">{c}</text>')
-            g.append(f'<text x="{x + bw / 2:.1f}" y="166" text-anchor="middle" class="ga">J{m["journee"]}</text>')
-        g.append("</svg>")
-        graphique_buts = "".join(g)
+            r = resultat(m, moi)
+            barres.append(f'<div class="gm" title="{jour(dt(m))} · {nom(adversaire(m, moi)[0])} · {p}–{c}"><span class="bp" style="height:{p / mx * 100:.0f}%"><b>{p}</b></span><span class="bc" style="height:{c / mx * 100:.0f}%"><b>{c}</b></span></div>')
+            etiquettes.append(f'<div>{dt(m).day} {MOIS[dt(m).month - 1]}<br><span class="r{classe(r)}">{lettre(r)}</span></div>' if dt(m) else "<div></div>")
+        graphique = (f'<div class="gb" role="img" aria-label="Buts marqués et encaissés à chacun des {len(mes_joues)} matchs">' + "".join(barres)
+                     + '</div><div class="gl">' + "".join(etiquettes) + "</div>")
     else:
-        graphique_buts = '<p class="muted">Aucun match joué.</p>'
-    bloc_buts = f"""<section class="carte"><h2>Buts marqués et encaissés, match par match</h2>
-<p class="legende"><span class="pt" style="background:var(--pour)"></span> marqués <span class="pt" style="background:var(--contre)"></span> encaissés · dans l'ordre des dates</p>
-{graphique_buts}</section>"""
+        graphique = '<p class="sub">Aucun match joué.</p>'
+    bloc_buts = f"""<div class="card wide"><h2>Buts marqués et encaissés, match par match</h2><div class="leg"><span><i style="background:var(--pitch)"></i>Marqués</span><span><i style="background:light-dark(#9aa49d,#5d655f)"></i>Encaissés</span></div>{graphique}</div>"""
 
-    # ------------------------------------------------------------ domicile / extérieur
-    def bilan_liste(ms):
+    def bilan(ms):
         r = [resultat(m, moi) for m in ms]
-        bp = sum(buts(m, moi)[0] for m in ms)
-        bc = sum(buts(m, moi)[1] for m in ms)
-        pts = sum(PTS[x] for x in r)
-        return len(ms), r.count("V"), r.count("N"), r.count("D") + r.count("F"), bp, bc, pts
+        return (len(ms), r.count("V"), r.count("N"), r.count("D") + r.count("F"),
+                sum(buts(m, moi)[0] for m in ms), sum(buts(m, moi)[1] for m in ms), sum(PTS[x] for x in r))
 
-    def ligne_bilan(titre, ms):
-        nb, v, n_, dd, bp, bc, pts = bilan_liste(ms)
-        return f"<tr><td class=eq>{titre}</td><td>{nb}</td><td>{v}</td><td>{n_}</td><td>{dd}</td><td>{bp}-{bc}</td><td>{pts}</td><td>{fnum(pts / nb) if nb else '—'}</td></tr>"
+    def ligne_bilan(t, ms):
+        n, v, nn, dd, bp, bc, pts = bilan(ms)
+        return f'<tr><td>{t}</td><td class="r">{n}</td><td class="r">{v}</td><td class="r">{nn}</td><td class="r">{dd}</td><td class="r">{bp}</td><td class="r">{bc}</td><td class="r w">{pts}</td></tr>'
 
-    dom = [m for m in mes_joues if m["dom_id"] == moi]
-    ext = [m for m in mes_joues if m["ext_id"] == moi]
-    bloc_domext = f"""<section class="carte"><h2>Bilan domicile et extérieur</h2>
-<div class="defile"><table class="tab"><thead><tr><th class="eq"></th><th>J</th><th>V</th><th>N</th><th>D</th><th>Buts</th><th>Pts</th><th>Pts/M</th></tr></thead>
-<tbody>{ligne_bilan("Domicile", dom)}{ligne_bilan("Extérieur", ext)}</tbody></table></div>
-<p class="muted">Domicile = équipe citée en premier sur le site.</p></section>"""
+    bloc_domext = f"""<div class="card"><h2>Domicile et extérieur</h2><p class="sub">Bilan selon le lieu du match</p><div class="scroll"><table><thead><tr><th>Lieu</th><th class="r">J</th><th class="r">G</th><th class="r">N</th><th class="r">P</th><th class="r">BP</th><th class="r">BC</th><th class="r">Pts</th></tr></thead><tbody>
+{ligne_bilan("Domicile", [m for m in mes_joues if m["dom_id"] == moi])}{ligne_bilan("Extérieur", [m for m in mes_joues if m["ext_id"] == moi])}
+</tbody></table></div></div>"""
 
-    # ------------------------------------------------------------ contre le haut de tableau
-    top = [l["id"] for l in officiel if l["id"] != moi][:NB_MONTEES]
+    top = [l for l in officiel if l["id"] != moi][:NB_MONTEES]
     lignes = []
-    for m in mes_matchs:
-        adv_id, adv = adversaire(m, moi)
-        if adv_id not in top:
-            continue
-        if m["joue"]:
-            r = resultat(m, moi)
-            p, c = buts(m, moi)
-            res = f'<span class="f f{r}">{"V" if r == "V" else "N" if r == "N" else "D"}</span> <b>{p}-{c}</b>'
-        else:
-            res = '<span class="muted">à venir</span>'
-        lignes.append(f"<li>{res} contre {e(adv)} <span class=muted>({off.get(adv_id, {}).get('rang')}e) · {fdate(dt(m), False)} · {'dom.' if m['dom_id'] == moi else 'ext.'}</span></li>")
-    nb, v, n_, dd, bp, bc, pts = bilan_liste([m for m in mes_joues if adversaire(m, moi)[0] in top])
-    bloc_top = f"""<section class="carte"><h2>Contre le haut de tableau</h2>
-<p>Contre les {NB_MONTEES} autres premiers actuels : <b>{v}V {n_}N {dd}D</b>, buts {bp}-{bc}, {pts} pts en {nb} matchs.</p>
-<ul class="liste">{"".join(lignes)}</ul></section>"""
+    for l in top:
+        ms = [m for m in mes_matchs if l["id"] in (m["dom_id"], m["ext_id"])]
+        jj = [m for m in ms if m["joue"]]
+        txt = " · ".join(f'<span class="r{classe(resultat(m, moi))}">{lettre(resultat(m, moi))}</span> {buts(m, moi)[0]}–{buts(m, moi)[1]}' for m in jj) or "aucun"
+        lignes.append(f'<tr><td>{l["rang"]}</td><td>{nom(l["id"])}</td><td>{txt}</td><td class="r">{len(ms) - len(jj)}</td></tr>')
+    bloc_top = f"""<div class="card"><h2>Face au haut de tableau</h2><p class="sub">Contre les {NB_MONTEES} autres équipes les mieux classées</p><div class="scroll"><table><thead><tr><th>#</th><th>Adversaire</th><th>Joués</th><th class="r">À jouer</th></tr></thead><tbody>
+{"".join(lignes)}</tbody></table></div></div>"""
 
-    # ------------------------------------------------------------ résultats et calendrier SWU
-    lignes = []
-    for m in mes_matchs:
-        adv_id, adv = adversaire(m, moi)
-        if m["joue"]:
-            r = resultat(m, moi)
-            p, c = buts(m, moi)
-            res = f'<span class="f f{r}">{"V" if r == "V" else "N" if r == "N" else "D"}</span> {p}-{c}'
-        else:
-            res = '<span class="muted">' + ("en attente" if dt(m) and dt(m) < maintenant else "à venir") + "</span>"
-        lignes.append(f"<tr><td>{fdate(dt(m))}</td><td>J{m['journee']}</td><td>{'Dom.' if m['dom_id'] == moi else 'Ext.'}</td>"
-                      f"<td class=eq>{e(adv)}</td><td>{res}</td></tr>")
-    bloc_cal = f"""<section class="carte large"><h2>Nos résultats et notre calendrier</h2>
-<div class="defile"><table class="tab"><thead><tr><th>Date</th><th>J</th><th></th><th class="eq">Adversaire</th><th>Résultat</th></tr></thead>
-<tbody>{"".join(lignes)}</tbody></table></div>
-<p class="muted">Classé par date : certaines journées ont été jouées en avance ou sont reportées.</p></section>"""
+    lignes = "".join(
+        f'<tr><td>{jour(dt(m))}</td><td>{nom(adversaire(m, moi)[0])}</td><td>{dom_ext(m)}</td><td class="r">{buts(m, moi)[0]}–{buts(m, moi)[1]}</td><td class="r{classe(resultat(m, moi))}">{lettre(resultat(m, moi))}</td></tr>'
+        for m in reversed(mes_joues))
+    bloc_resultats = f"""<div class="card"><h2>Résultats</h2><p class="sub">Notre score en premier, le plus récent en haut</p><div class="scroll"><table><thead><tr><th>Date</th><th>Adversaire</th><th>Lieu</th><th class="r">Score</th><th>Rés.</th></tr></thead><tbody>
+{lignes}</tbody></table></div></div>"""
+
+    a_jouer = [m for m in mes_matchs if not m["joue"]]
+    lignes = "".join(
+        f'<tr><td>{jour(dt(m))}</td><td>{heure(dt(m))}</td><td>{nom(adversaire(m, moi)[0])}</td><td class="r">{rang_de(adversaire(m, moi)[0]) or "–"}</td><td>{dom_ext(m)}</td><td>{e(lieu_court(m.get("lieu")))}</td></tr>'
+        for m in a_jouer)
+    bloc_calendrier = f"""<div class="card"><h2>Calendrier</h2><p class="sub">Matchs à venir, avec le rang actuel de l’adversaire</p><div class="scroll" style="max-height:440px;overflow-y:auto"><table><thead><tr><th>Date</th><th>Heure</th><th>Adversaire</th><th class="r">Rang</th><th>Lieu</th><th>Terrain</th></tr></thead><tbody>
+{lignes}</tbody></table></div></div>"""
 
     # ------------------------------------------------------------ tous les résultats
-    options = "".join(f'<option value="{l["id"]}">{e(l["equipe"])}</option>' for l in sorted(officiel, key=lambda l: l["equipe"]))
-    lignes = []
-    for m in matchs:
-        score = f"<b>{m['score_dom']}-{m['score_ext']}</b>" if m["joue"] else '<span class="muted">' + e(m.get("statut") or "à venir") + "</span>"
-        moi_cls = ' class="moi"' if moi in (m["dom_id"], m["ext_id"]) else ""
-        lignes.append(f'<tr data-e="{m["dom_id"]} {m["ext_id"]}" data-j="{1 if m["joue"] else 0}"{moi_cls}><td>{fdate(dt(m))}</td><td>J{m["journee"]}</td>'
-                      f'<td class="eq r">{e(m["dom"])}</td><td>{score}</td><td class="eq">{e(m["ext"])}</td></tr>')
-    bloc_tous = f"""<section class="carte large"><h2>Tous les matchs de la division</h2>
-<div class="filtres"><label>Équipe <select id="filtre-eq"><option value="">Toutes</option>{options}</select></label>
-<label>Afficher <select id="filtre-j"><option value="">Tous</option><option value="1">Joués</option><option value="0">À venir</option></select></label></div>
-<div class="defile"><table class="tab" id="tous"><thead><tr><th>Date</th><th>J</th><th class="eq r">Domicile</th><th>Score</th><th class="eq">Extérieur</th></tr></thead>
-<tbody>{"".join(lignes)}</tbody></table></div></section>"""
+    options = "".join(f'<option value="{l["id"]}">{nom(l["id"])}</option>' for l in officiel)
+    donnees_js = json.dumps([[m["date"][:10] if m.get("date") else "", m["journee"], JOLIS.get(m["dom_id"]) or m["dom"], m["dom_id"],
+                              m["score_dom"], m["score_ext"], JOLIS.get(m["ext_id"]) or m["ext"], m["ext_id"]] for m in reversed(joues)],
+                            ensure_ascii=False).replace("</", "<\\/")
+    bloc_tous = f"""<section class="band" style="padding-top:0"><div class="wrap"><div class="card"><h2>Tous les résultats de la division</h2><div class="tool"><label for="f">Équipe</label><select id="f"><option value="">Toutes les équipes</option>
+{options}
+</select><span id="cnt" class="sub" style="margin:0"></span></div><div class="scroll" style="max-height:520px;overflow-y:auto"><table><thead><tr><th>Date</th><th>J.</th><th class="r">Domicile</th><th class="c">Score</th><th>Extérieur</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></section>"""
 
-    # ------------------------------------------------------------ alertes
-    bloc_alerte = ""
-    if alertes:
-        bloc_alerte = ('<section class="alerte"><h2>⚠ Attention : données à vérifier</h2>'
-                       "<p>Les matchs lus sur le site ne redonnent pas exactement le classement officiel, ou une page n'a pas pu être lue. "
-                       'Le classement affiché reste celui du site. Détails : <a href="debug/resume.txt">debug/resume.txt</a></p><ul>'
-                       + "".join(f"<li>{e(a)}</li>" for a in alertes) + "</ul></section>")
-    else:
-        bloc_verif = f"Vérifié : les {len(joues)} matchs joués redonnent exactement le classement officiel."
-
+    verif = (f"Les {len(joues)} résultats redonnent exactement le classement officiel." if not ecarts
+             else "Attention : les résultats ne redonnent pas exactement le classement officiel (voir le diagnostic).")
     maj = datetime.fromisoformat(d["genere_le"])
-    page = f"""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>{e(noms.get(moi, 'SWU'))} · suivi de la saison</title>
-<style>{CSS}</style></head>
-<body>
-{bandeau}
-<main>
+    page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{nom(moi)}</title>
+<style>{CSS}</style></head><body>
+{hero}
 {bloc_alerte}
-<div class="grille">
+<section class="band"><div class="wrap cards">
 {bloc_prochain}
 {bloc_forme}
 {bloc_semaine}
-{bloc_stats}
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:clamp(30px,4vw,42px);margin-bottom:16px">La division</h2>
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-bottom:16px">
+{"".join(cartes)}
 </div>
+<div class="cards">
 {bloc_classement}
 {bloc_course}
-<div class="grille">
+</div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:clamp(30px,4vw,42px);margin-bottom:16px">{nom(moi)} en détail</h2><div class="cards">
 {bloc_buts}
 {bloc_domext}
 {bloc_top}
-</div>
-{bloc_cal}
+{bloc_resultats}
+{bloc_calendrier}
+</div></div></section>
 {bloc_tous}
-</main>
-<footer>
-<p>Mis à jour le {fdate(maj)} (heure de Paris). {'' if alertes else bloc_verif}</p>
-<p>Source : <a href="{e(d['url_classement'])}">football-loisir-amateur.fr</a> · Données : <a href="classement.csv">classement.csv</a> · <a href="matchs.csv">matchs.csv</a> · <a href="debug/resume.txt">diagnostic</a></p>
-</footer>
-<script>{JS}</script>
-</body></html>"""
+<footer class="band" style="padding-top:0"><div class="wrap">
+<p>Barème : victoire 4 points, nul 2, défaite 1, forfait 0. Égalité départagée par la différence de buts puis les buts marqués. Chaque équipe joue {NB_MATCHS_SAISON} matchs ; les {NB_MONTEES} premiers montent.</p>
+<p>Mis à jour automatiquement le {jour(maj)} à {heure(maj)} (heure de Paris), à partir de <a href="{e(d['url_classement'])}">football-loisir-amateur.fr</a>. {verif}</p>
+<p>Données : <a href="classement.csv">classement.csv</a> · <a href="matchs.csv">matchs.csv</a> · <a href="debug/resume.txt">diagnostic</a></p>
+</div></footer>
+<script>{{const R={donnees_js};
+{JS}}}</script></body></html>"""
+
     site = RACINE / "site"
     site.mkdir(exist_ok=True)
     (site / "index.html").write_text(page, encoding="utf-8")
@@ -413,8 +400,7 @@ def main():
         w.writerow(["Rang", "Équipe", "Points", "J", "G", "N", "P", "BP", "BC", "Diff", "Forfaits", "Pts/M", "Projection", "Max possible"])
         for l in officiel:
             w.writerow([l["rang"], l["equipe"], l["points"], l["joues"], l["gagnes"], l["nuls"], l["perdus"], l["bp"], l["bc"], l["diff"],
-                        l["forfaits"], fnum(l["points"] / l["joues"]) if l["joues"] else "",
-                        round(l["points"] / l["joues"] * NB_MATCHS_SAISON) if l["joues"] else "", tous_max[l["id"]]])
+                        l["forfaits"], fnum(ppm_de(l)) if l["joues"] else "", proj(l) if l["joues"] else "", tous_max[l["id"]]])
     with open(site / "matchs.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["Journée", "Date", "Heure", "Domicile", "Extérieur", "Buts domicile", "Buts extérieur", "Statut", "Lieu"])
@@ -424,7 +410,7 @@ def main():
                         "" if m["score_dom"] is None else m["score_dom"], "" if m["score_ext"] is None else m["score_ext"],
                         m.get("statut", ""), m.get("lieu", "")])
 
-    resume = RACINE / "site" / "debug" / "resume.txt"
+    resume = site / "debug" / "resume.txt"
     resume.parent.mkdir(parents=True, exist_ok=True)
     texte = resume.read_text(encoding="utf-8") if resume.exists() else ""
     texte += "\nVérification du classement :\n" + ("\n".join(ecarts) if ecarts else f"OK, les {len(joues)} matchs joués redonnent le classement officiel") + "\n"
@@ -435,83 +421,98 @@ def main():
     print("Page générée :", site / "index.html")
 
 
+# Noms affichés (le site les écrit en majuscules). Une équipe absente garde le nom du site.
+JOLIS = {
+    29: "Seven Wonderz United", 192: "Sportfive FC", 59: "La Tricolor", 27: "ADB Fut7",
+    301: "Mercenaires Héritage Football Club", 55: "Calcetto CDM", 188: "FC Pelota B",
+    382: "Championnet Sports Paris 18 C", 66: "Raja Paris", 166: "Collectif F.A. F",
+    137: "Bayern de Monique", 117: "Black P FC B", 255: "Alliance 3G", 110: "AS CEB B",
+}
+
+
+def lieu_court(lieu):
+    """Raccourcit le nom du terrain pour l'affichage (le nom complet reste dans matchs.csv)."""
+    if not lieu:
+        return ""
+    l = lieu
+    remplacements = [
+        ("Parc des Sports de Bobigny - terrain", "Bobigny, terrain"),
+        ("Parc Municipal des Sports Vincennes - Stade Léo Lagrange n°4 (terrain Brahimi)", "Vincennes, Léo Lagrange n°4"),
+        ("Parc départemental des sports de Marville Terrain", "Marville, terrain"),
+        ("Parc interdépartemental des sports de Marville (Collectif F.A)", "Marville (Collectif F.A)"),
+        ("Parc Sportif parisien de Puteaux", "Puteaux"),
+    ]
+    for a, b in remplacements:
+        l = l.replace(a, b)
+    return l
+
+
 CSS = """
-:root{--fond:#f4f5f7;--carte:#fff;--texte:#14161a;--muted:#6b7280;--bord:#e3e5e8;--barre:#9aa3ad;--moi:#111;--pour:#16a34a;--contre:#dc2626;--vert:#e7f6ec;--accent:#facc15}
-@media (prefers-color-scheme:dark){:root{--fond:#0d0f12;--carte:#171a1f;--texte:#e8eaed;--muted:#9aa1ab;--bord:#2a2f36;--barre:#59616b;--moi:#facc15;--pour:#22c55e;--contre:#ef4444;--vert:#11301d}}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--texte)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#0b0d0c);--card:light-dark(#fff,#151917);--ink:light-dark(#111412,#eef1ee);--mut:light-dark(#5d655f,#9aa49d);--line:light-dark(#e0e4df,#262c28);--pitch:light-dark(#1f8a4c,#3fc477);--bad:light-dark(#c4392f,#ff6b5e);--warn:light-dark(#b7791f,#f0b44c);--hero:#0b0d0c;--chalk:#f2f4f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 a{color:inherit}
-.bandeau{background:#000;color:#fff;padding:18px 14px 14px}
-.bandeau .titre{display:flex;gap:12px;align-items:center;max-width:1100px;margin:0 auto}
-.maillot{width:38px;height:38px;border-radius:9px;background:#000;border:2px solid #444;flex:none;position:relative}
-.maillot:after{content:"7";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#facc15}
-.bandeau h1{margin:0;font-size:1.25rem;letter-spacing:.02em}
-.bandeau p{margin:2px 0 0;color:#b6bcc4;font-size:.85rem}
-.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;max-width:1100px;margin:14px auto 0}
-.chiffres div{background:#16181c;border-radius:10px;padding:10px}
-.chiffres b{display:block;font-size:1.45rem;color:#facc15;line-height:1.1}
-.chiffres small{font-size:.7em}
-.chiffres span{font-size:.75rem;color:#b6bcc4}
-.carte-noire{max-width:1100px;margin:10px auto 0;background:#16181c;border-radius:10px;padding:10px}
-.carte-noire h2{font-size:.95rem;margin:0 0 4px;color:#fff}
-.carte-noire .gt{fill:#d4d8dd}.carte-noire .gmoi{fill:#facc15;font-weight:700}.carte-noire .gv,.carte-noire .ga{fill:#b6bcc4}
-.carte-noire rect[fill="var(--barre)"]{fill:#59616b}.carte-noire rect[fill="var(--moi)"]{fill:#facc15}
-.carte-noire .gl{stroke:#facc15}.carte-noire .glt{fill:#facc15}
-main{max-width:1100px;margin:0 auto;padding:12px}
-.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.carte,.alerte{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:14px;margin:0 0 12px}
-.grille .carte{margin:0}
-.grille{margin-bottom:12px}
-.carte h2,.alerte h2{font-size:1.02rem;margin:0 0 8px}
-.alerte{border-color:#f59e0b;background:#fff7e6;color:#5b3b00}
-@media (prefers-color-scheme:dark){.alerte{background:#2d2205;color:#fde7b0}}
-.muted{color:var(--muted)}
-.gros{font-size:1.15rem;font-weight:700;margin:0 0 4px}
-.vs{font-weight:400;color:var(--muted);font-size:.9rem}
-.liste{list-style:none;margin:0;padding:0}
-.liste li{padding:6px 0;border-bottom:1px solid var(--bord)}
-.liste li:last-child{border-bottom:0}
-.liste li.moi{font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
-.kpis div{background:var(--fond);border-radius:8px;padding:8px}
-.kpis b{display:block;font-size:1.15rem}.kpis span{font-size:.75rem;color:var(--muted)}
-.f{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:.7rem;font-weight:700;color:#fff;margin-right:2px;vertical-align:middle}
-.fV{background:#16a34a}.fN{background:#9ca3af}.fD,.fF{background:#dc2626}
-.defile{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tab{border-collapse:collapse;width:100%;font-size:.88rem;white-space:nowrap}
-.tab th,.tab td{padding:6px 6px;text-align:center;border-bottom:1px solid var(--bord)}
-.tab th{font-size:.75rem;color:var(--muted);font-weight:600}
-.tab .eq{text-align:left;white-space:normal;min-width:120px}
-.tab .r{text-align:right}
-.tab tr.monte td{background:var(--vert)}
-.tab tr.moi td{font-weight:700}
-.tab tr.moi td.eq:before{content:"● "}
-.tab .forme{text-align:left}
-@media (max-width:600px){.tab .opt{display:none}.tab .eq{min-width:100px}}
-.tag{font-size:.72rem;padding:2px 7px;border-radius:99px;background:var(--fond);border:1px solid var(--bord)}
-.tag.ok{background:#16a34a;color:#fff;border-color:#16a34a}.tag.non{color:var(--muted)}
-.graph{width:100%;height:auto;display:block}
-.gt{font-size:10px;fill:var(--texte)}.gmoi{font-weight:700}
-.gv{font-size:9px;fill:var(--muted)}.ga{font-size:9px;fill:var(--muted)}
-.gl{stroke:var(--accent);stroke-dasharray:4 3}.glt{font-size:9px;fill:var(--accent)}
-.gl0{stroke:var(--bord)}
-.legende{font-size:.8rem;color:var(--muted);margin:0 0 6px}
-.pt{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin:0 3px 0 6px}
-.filtres{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bord);background:var(--carte);color:var(--texte);max-width:100%}
-footer{max-width:1100px;margin:0 auto;padding:6px 14px 30px;font-size:.8rem;color:var(--muted)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--hero);color:var(--chalk)}
+.hero .eyebrow{color:#9aa49d;font-size:14px;margin:0 0 10px}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:18ch}
+.hero .lead{color:#c9d0ca;max-width:60ch;margin:14px 0 26px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#262c28;border:1px solid #262c28;border-radius:10px;overflow:hidden}
+.kpi{background:#121614;padding:14px 16px}.kpi .l{font-size:13px;color:#9aa49d}.kpi .big{font-size:clamp(34px,4vw,46px);color:var(--chalk);white-space:nowrap}.kpi .big small{font-size:18px;color:#9aa49d}.kpi .n{font-size:13px;color:#9aa49d}
+.board{background:#121614;border:1px solid #262c28;border-radius:10px;padding:16px 18px}
+.board h3{font:600 15px system-ui,sans-serif;margin:0 0 2px;color:var(--chalk)}.board p{margin:0 0 12px;font-size:13px;color:#9aa49d}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:3px 0;font-size:14px;color:#c9d0ca}
+.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{height:12px;background:#1d231f;border-radius:2px;overflow:hidden}.row .bar i{display:block;height:100%;background:#3a443d;transform-origin:left;animation:grow .8s ease-out both}
+.row.us{color:#fff;font-weight:600}.row.us .bar i{background:#3fc477}
+.row .v{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-size:17px;text-align:right}
+.cut{border-top:2px dashed #3fc477;margin:6px 0;position:relative}.cut span{position:absolute;right:0;top:-10px;background:#121614;padding:0 6px;font-size:12px;color:#3fc477}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:800px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.8em}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card.wide{grid-column:1/-1}
+.alerte{border-color:var(--warn)}.alerte h2{color:var(--warn)}
+.plain{margin:0;padding-left:18px}
+.nxt .d{color:var(--mut);font-size:14px}.nxt .big{font-size:clamp(30px,4vw,40px);margin:4px 0}.nxt .m{color:var(--mut);font-size:14px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pills b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 18px "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif}
+.pills .v,.fm .v{background:var(--pitch)}.pills .d,.fm .d{background:var(--bad)}.pills .n,.fm .n{background:var(--warn)}
+.fm{display:inline-flex;gap:2px}.fm i{font-style:normal;width:17px;line-height:17px;text-align:center;border-radius:3px;color:#fff;font-size:11px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--mut);font-weight:500;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.r{text-align:right}.c{text-align:center}tr.us td{background:color-mix(in srgb,var(--pitch) 13%,transparent);font-weight:600}
+tr.cut td{border-bottom:2px dashed var(--pitch)}.w{font-weight:600}
+.rv{color:var(--pitch);font-weight:600}.rd{color:var(--bad);font-weight:600}.rn{color:var(--warn);font-weight:600}
+.gb{display:flex;align-items:flex-end;gap:clamp(4px,1.5vw,14px);height:200px;padding-top:18px;border-bottom:1px solid var(--line)}
+.gm{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%;justify-content:center}
+.gm span{flex:1;max-width:22px;border-radius:2px 2px 0 0;position:relative}
+.gm span b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--mut)}
+.gm .bp{background:var(--pitch)}.gm .bc{background:light-dark(#9aa49d,#5d655f)}
+.gl{display:flex;gap:clamp(4px,1.5vw,14px);font-size:11px;color:var(--mut);text-align:center;margin-top:4px}.gl div{flex:1;white-space:nowrap}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-bottom:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.tool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+select{font:16px system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+select:focus-visible{outline:2px solid var(--pitch);outline-offset:2px}
+footer{color:var(--mut);font-size:13px}
 """
 
 JS = """
-(function(){var e=document.getElementById('filtre-eq'),j=document.getElementById('filtre-j');
-function f(){var a=e.value,b=j.value;document.querySelectorAll('#tous tbody tr').forEach(function(r){
-var ok=(!a||(' '+r.dataset.e+' ').indexOf(' '+a+' ')>=0)&&(!b||r.dataset.j===b);r.style.display=ok?'':'none';});}
-e.addEventListener('change',f);j.addEventListener('change',f);})();
+const M=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dm=s=>{if(!s)return"";const[,m,d]=s.split("-").map(Number);return d+" "+M[m-1]};
+const SW=29,f=document.getElementById("f"),tb=document.getElementById("tb"),cnt=document.getElementById("cnt");
+function draw(){const v=f.value?Number(f.value):0;const rows=R.filter(r=>!v||r[3]===v||r[7]===v);
+tb.innerHTML=rows.map(r=>`<tr${r[3]===SW||r[7]===SW?' class="us"':''}><td>${dm(r[0])}</td><td>${esc(r[1])}</td><td class="r${r[4]>r[5]?' w':''}">${esc(r[2])}</td><td class="c">${r[4]} – ${r[5]}</td><td class="${r[5]>r[4]?'w':''}">${esc(r[6])}</td></tr>`).join("");
+cnt.textContent=rows.length+" match"+(rows.length>1?"s":"");}
+f.addEventListener("change",draw);draw();
 """
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as exc:  # noqa: BLE001
-        print("ERREUR build :", exc, file=sys.stderr)
-        raise
+    main()

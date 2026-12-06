@@ -1,6 +1,8 @@
 name: Mise à jour
 
 on:
+  push:
+    branches: [main]
   schedule:
     # 7h17 heure de Paris : 5h17 UTC en été, 6h17 UTC en hiver.
     # Les deux horaires sont lancés ; l'étape « Heure » ne garde que celui de 7h à Paris.
