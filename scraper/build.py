@@ -276,8 +276,8 @@ def main():
         lignes.append(
             f'<tr class="{" ".join(cls)}"><td>{l["rang"]}</td><td>{nom(l["id"])}</td><td class="r w">{l["points"]}</td><td class="r">{l["joues"]}</td>'
             f'<td class="r">{l["gagnes"]}</td><td class="r">{l["nuls"]}</td><td class="r">{l["perdus"]}</td><td class="r">{l["bp"]}</td><td class="r">{l["bc"]}</td>'
-            f'<td class="r">{signe(l["diff"] or 0)}</td><td class="r">{fnum(ppm_de(l))}</td><td>{mini_forme(l["id"])}</td></tr>')
-    bloc_classement = f"""<div class="card wide"><h2>Classement</h2><p class="sub">Trait pointillé : limite des {NB_MONTEES} places de montée. Forme : le plus récent à droite.</p><div class="scroll"><table><thead><tr><th>#</th><th>Équipe</th><th class="r">Pts</th><th class="r">J</th><th class="r">G</th><th class="r">N</th><th class="r">P</th><th class="r">BP</th><th class="r">BC</th><th class="r">Diff</th><th class="r">Pts/M</th><th>Forme</th></tr></thead><tbody>
+            f'<td class="r">{signe(l["diff"] or 0)}</td><td class="r">{l["forfaits"] or 0}</td><td class="r">{fnum(ppm_de(l))}</td><td>{mini_forme(l["id"])}</td></tr>')
+    bloc_classement = f"""<div class="card wide"><h2>Classement</h2><p class="sub">Trait pointillé : limite des {NB_MONTEES} places de montée. Forme : le plus récent à droite.</p><div class="scroll"><table><thead><tr><th>#</th><th>Équipe</th><th class="r">Pts</th><th class="r">J</th><th class="r">G</th><th class="r">N</th><th class="r">P</th><th class="r">BP</th><th class="r">BC</th><th class="r">Diff</th><th class="r" title="Forfaits">Forf.</th><th class="r">Pts/M</th><th>Forme</th></tr></thead><tbody>
 {"".join(lignes)}</tbody></table></div></div>"""
 
     lignes = []
@@ -343,6 +343,127 @@ def main():
     bloc_calendrier = f"""<div class="card"><h2>Calendrier</h2><p class="sub">Matchs à venir, avec le rang actuel de l’adversaire</p><div class="scroll" style="max-height:440px;overflow-y:auto"><table><thead><tr><th>Date</th><th>Heure</th><th>Adversaire</th><th class="r">Rang</th><th>Lieu</th><th>Terrain</th></tr></thead><tbody>
 {lignes}</tbody></table></div></div>"""
 
+    # ------------------------------------------------------------ statistiques supplémentaires
+    def matchs_de(tid):
+        return [m for m in joues if tid in (m["dom_id"], m["ext_id"])]
+
+    def serie(tid):
+        """Série en cours, plus longue série de victoires et plus longue série sans défaite."""
+        rs = [lettre(resultat(m, tid)) for m in matchs_de(tid)]
+        cours = 0
+        for r in reversed(rs):
+            if r != rs[-1]:
+                break
+            cours += 1
+        plus_v = plus_inv = v = inv = 0
+        for r in rs:
+            v = v + 1 if r == "V" else 0
+            inv = inv + 1 if r != "D" else 0
+            plus_v, plus_inv = max(plus_v, v), max(plus_inv, inv)
+        inv_cours = 0
+        for r in reversed(rs):
+            if r == "D":
+                break
+            inv_cours += 1
+        return {"type": rs[-1] if rs else "", "n": cours, "plus_v": plus_v, "plus_inv": plus_inv, "inv_cours": inv_cours}
+
+    def serie_txt(s):
+        if not s["n"]:
+            return "aucun match joué"
+        mot = {"V": ("victoire", "victoires"), "N": ("nul", "nuls"), "D": ("défaite", "défaites")}[s["type"]]
+        return f"{s['n']} {mot[s['n'] > 1]}" + (" de suite" if s["n"] > 1 else "")
+
+    def pts_forme(tid, n=5):
+        return sum(PTS[resultat(m, tid)] for m in matchs_de(tid)[-n:])
+
+    def nets(tid):
+        ms = matchs_de(tid)
+        return sum(1 for m in ms if buts(m, tid)[1] == 0), sum(1 for m in ms if buts(m, tid)[0] == 0)
+
+    moy_div = total_buts / (2 * len(joues)) if joues else 0
+    top_ids = [l["id"] for l in officiel[:NB_MONTEES]]
+
+    def calendrier_restant(tid):
+        ms = [m for m in matchs if not m["joue"] and tid in (m["dom_id"], m["ext_id"])]
+        rangs = [rang_de(adversaire(m, tid)[0]) for m in ms]
+        rangs = [r for r in rangs if r]
+        contre_top = sum(1 for m in ms if adversaire(m, tid)[0] in top_ids)
+        return len(ms), (sum(rangs) / len(rangs) if rangs else None), contre_top
+
+    # Objectif montée : il faut finir devant au moins {nb_eq - NB_MONTEES} équipes.
+    autres = [l for l in officiel if l["id"] != moi]
+    max_autres = sorted((tous_max[l["id"]] for l in autres), reverse=True)
+    proj_autres = sorted((proj(l) for l in autres), reverse=True)
+    if len(autres) >= NB_MONTEES:
+        seuil_assure = max_autres[NB_MONTEES - 1] + 1
+        cible_rythme = proj_autres[NB_MONTEES - 1] + 1
+    else:
+        seuil_assure = cible_rythme = 0
+    reste_assure = max(0, seuil_assure - points)
+    reste_rythme = max(0, cible_rythme - points)
+
+    s_moi = serie(moi)
+    nets_moi = nets(moi)
+    lignes_obj = []
+    if reste_assure == 0:
+        lignes_obj.append(f"<div class=\"big\">Assurée</div><div class=\"m\">Au moins {nb_eq - NB_MONTEES} équipes ne peuvent plus nous dépasser.</div>")
+    else:
+        if restants:
+            lignes_obj.append(f"<div class=\"big\">{reste_rythme}<small> pts à prendre</small></div><div class=\"m\">Au rythme actuel des autres, il faut finir vers {cible_rythme} pts : "
+                              f"{fnum(reste_rythme / restants)} par match sur les {restants} restants (actuellement {fnum(ppm)}).</div>")
+        sur = (f"il en faut encore {reste_assure} sur {4 * restants} possibles" if seuil_assure <= maximum
+               else f"soit {reste_assure} de plus, plus que les {4 * restants} encore possibles : cela dépendra aussi des résultats des autres")
+        lignes_obj.append(f"<div class=\"m\" style=\"margin-top:10px\">Pour être sûr de monter quoi qu'il arrive : {seuil_assure} pts, {sur}.</div>")
+    bloc_objectif = ('<div class="card nxt"><h2>Objectif montée</h2><p class="sub">Calcul sur les points seuls : les égalités se jouent à la différence de buts</p>'
+                     + "".join(lignes_obj) + "</div>")
+
+    # La série est ajoutée à la fin de la carte Forme.
+    bloc_forme = bloc_forme.replace("</p></div>", f'</p><p class="sub" style="margin:8px 0 0">Série en cours : <b style="color:var(--ink)">{serie_txt(s_moi)}</b> · invaincus depuis {s_moi["inv_cours"]} match{"s" if s_moi["inv_cours"] > 1 else ""} · record de la saison : {s_moi["plus_v"]} victoires de suite, {s_moi["plus_inv"]} matchs sans défaite</p></div>', 1) if f5 else bloc_forme
+
+    bp_m = (mon.get("bp") or 0) / j if j else 0
+    bc_m = (mon.get("bc") or 0) / j if j else 0
+    bloc_attdef = f"""<div class="card"><h2>Attaque et défense</h2><p class="sub">Par match, comparé à la moyenne de la division ({fnum(moy_div, 1)} buts par équipe et par match)</p>
+<div class="duo"><div><div class="sub" style="margin:0">Buts marqués</div><div class="big">{fnum(bp_m, 1)}</div><div class="sub" style="margin:0">{signe(round(bp_m - moy_div, 1)).replace('.', ',')} par rapport à la moyenne</div></div>
+<div><div class="sub" style="margin:0">Buts encaissés</div><div class="big">{fnum(bc_m, 1)}</div><div class="sub" style="margin:0">{signe(round(bc_m - moy_div, 1)).replace('.', ',')} par rapport à la moyenne</div></div>
+<div><div class="sub" style="margin:0">Sans encaisser</div><div class="big">{nets_moi[0]}</div><div class="sub" style="margin:0">match{"s" if nets_moi[0] > 1 else ""} sur {len(mes_joues)}</div></div>
+<div><div class="sub" style="margin:0">Sans marquer</div><div class="big">{nets_moi[1]}</div><div class="sub" style="margin:0">match{"s" if nets_moi[1] > 1 else ""} sur {len(mes_joues)}</div></div></div></div>"""
+
+    par_forme = sorted(officiel, key=lambda l: (-pts_forme(l["id"]), -ppm_de(l)))
+    lignes = []
+    for i, l in enumerate(par_forme):
+        s = serie(l["id"])
+        lignes.append(f'<tr class="{"us" if l["id"] == moi else ""}"><td>{i + 1}</td><td>{nom(l["id"])}</td><td class="r w">{pts_forme(l["id"])}</td>'
+                      f'<td>{mini_forme(l["id"])}</td><td>{serie_txt(s)}</td><td class="r">{l["rang"]}</td></tr>')
+    bloc_forme_div = f"""<div class="card wide"><h2>Forme du moment</h2><p class="sub">Points pris sur les 5 derniers matchs (20 au maximum) et série en cours</p><div class="scroll"><table><thead><tr><th>#</th><th>Équipe</th><th class="r">Pts</th><th>Forme</th><th>Série</th><th class="r">Rang</th></tr></thead><tbody>
+{"".join(lignes)}</tbody></table></div></div>"""
+
+    cal = {l["id"]: calendrier_restant(l["id"]) for l in officiel}
+    par_cal = sorted(officiel, key=lambda l: (cal[l["id"]][1] if cal[l["id"]][1] is not None else 99))
+    lignes = []
+    for l in par_cal:
+        n, moy, ct = cal[l["id"]]
+        lignes.append(f'<tr class="{"us" if l["id"] == moi else ""}"><td>{nom(l["id"])}</td><td class="r">{l["rang"]}</td><td class="r">{n}</td>'
+                      f'<td class="r w">{fnum(moy, 1) if moy is not None else "–"}</td><td class="r">{ct}</td></tr>')
+    bloc_cal_div = f"""<div class="card wide"><h2>Difficulté du calendrier restant</h2><p class="sub">Rang moyen actuel des adversaires qui restent à jouer : plus il est bas, plus le calendrier est dur. Du plus dur au plus facile.</p><div class="scroll"><table><thead><tr><th>Équipe</th><th class="r">Rang</th><th class="r">À jouer</th><th class="r">Rang moy. adv.</th><th class="r">Contre le top {NB_MONTEES}</th></tr></thead><tbody>
+{"".join(lignes)}</tbody></table></div></div>"""
+
+    # Fiches équipes, affichées par le filtre de « Tous les résultats ».
+    fiches = {}
+    for l in officiel:
+        tid = l["id"]
+        s = serie(tid)
+        n_cal, moy_cal, _ = cal[tid]
+        face = [m for m in mes_matchs if tid in (m["dom_id"], m["ext_id"])] if tid != moi else []
+        fiches[tid] = {
+            "nom": JOLIS.get(tid) or noms.get(tid, str(tid)), "rang": l["rang"], "pts": l["points"], "j": l["joues"],
+            "g": l["gagnes"], "n": l["nuls"], "p": l["perdus"], "bp": l["bp"], "bc": l["bc"], "forf": l["forfaits"] or 0,
+            "ppm": fnum(ppm_de(l)), "proj": proj(l), "max": tous_max[tid],
+            "forme": [lettre(resultat(m, tid)) for m in matchs_de(tid)[-5:]], "serie": serie_txt(s),
+            "sansenc": nets(tid)[0], "cal": f"{n_cal} matchs, rang moyen des adversaires {fnum(moy_cal, 1)}" if moy_cal is not None else "aucun match à jouer",
+            "face": [[jour(dt(m)), m["joue"], *(buts(m, moi) if m["joue"] else (None, None)), dom_ext(m)] for m in face],
+        }
+    fiches_js = json.dumps(fiches, ensure_ascii=False).replace("</", "<\\/")
+
     # ------------------------------------------------------------ tous les résultats
     options = "".join(f'<option value="{l["id"]}">{nom(l["id"])}</option>' for l in officiel)
     donnees_js = json.dumps([[m["date"][:10] if m.get("date") else "", m["journee"], JOLIS.get(m["dom_id"]) or m["dom"], m["dom_id"],
@@ -350,7 +471,7 @@ def main():
                             ensure_ascii=False).replace("</", "<\\/")
     bloc_tous = f"""<section class="band" style="padding-top:0"><div class="wrap"><div class="card"><h2>Tous les résultats de la division</h2><div class="tool"><label for="f">Équipe</label><select id="f"><option value="">Toutes les équipes</option>
 {options}
-</select><span id="cnt" class="sub" style="margin:0"></span></div><div class="scroll" style="max-height:520px;overflow-y:auto"><table><thead><tr><th>Date</th><th>J.</th><th class="r">Domicile</th><th class="c">Score</th><th>Extérieur</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></section>"""
+</select><span id="cnt" class="sub" style="margin:0"></span></div><div id="fiche"></div><div class="scroll" style="max-height:520px;overflow-y:auto"><table><thead><tr><th>Date</th><th>J.</th><th class="r">Domicile</th><th class="c">Score</th><th>Extérieur</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></section>"""
 
     verif = (f"Les {len(joues)} résultats redonnent exactement le classement officiel." if not ecarts
              else "Attention : les résultats ne redonnent pas exactement le classement officiel (voir le diagnostic).")
@@ -363,6 +484,7 @@ def main():
 <section class="band"><div class="wrap cards">
 {bloc_prochain}
 {bloc_forme}
+{bloc_objectif}
 {bloc_semaine}
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -373,10 +495,13 @@ def main():
 <div class="cards">
 {bloc_classement}
 {bloc_course}
+{bloc_forme_div}
+{bloc_cal_div}
 </div></div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2 style="font-size:clamp(30px,4vw,42px);margin-bottom:16px">{nom(moi)} en détail</h2><div class="cards">
 {bloc_buts}
+{bloc_attdef}
 {bloc_domext}
 {bloc_top}
 {bloc_resultats}
@@ -388,7 +513,7 @@ def main():
 <p>Mis à jour automatiquement le {jour(maj)} à {heure(maj)} (heure de Paris), à partir de <a href="{e(d['url_classement'])}">football-loisir-amateur.fr</a>. {verif}</p>
 <p>Données : <a href="classement.csv">classement.csv</a> · <a href="matchs.csv">matchs.csv</a> · <a href="debug/resume.txt">diagnostic</a></p>
 </div></footer>
-<script>{{const R={donnees_js};
+<script>{{const R={donnees_js},F={fiches_js};
 {JS}}}</script></body></html>"""
 
     site = RACINE / "site"
@@ -500,6 +625,13 @@ tr.cut td{border-bottom:2px dashed var(--pitch)}.w{font-weight:600}
 .tool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 select{font:16px system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 select:focus-visible{outline:2px solid var(--pitch);outline-offset:2px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.duo .big{font-size:34px;color:var(--gold)}
+.nxt .big small{font-size:18px;color:var(--mut)}
+.fiche{background:var(--card2,#0f0f0f);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.fiche h3{font:700 20px "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;margin:0 0 10px;color:var(--gold)}
+.fiche .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 18px;font-size:14px}
+.fiche .fg>div>span:first-child{display:block;color:var(--mut);font-size:12px}
+.fiche ul{font-size:14px}
 footer{color:var(--mut);font-size:13px}footer a{color:var(--gold)}
 """
 
@@ -510,7 +642,16 @@ const dm=s=>{if(!s)return"";const[,m,d]=s.split("-").map(Number);return d+" "+M[
 const SW=29,f=document.getElementById("f"),tb=document.getElementById("tb"),cnt=document.getElementById("cnt");
 function draw(){const v=f.value?Number(f.value):0;const rows=R.filter(r=>!v||r[3]===v||r[7]===v);
 tb.innerHTML=rows.map(r=>`<tr${r[3]===SW||r[7]===SW?' class="us"':''}><td>${dm(r[0])}</td><td>${esc(r[1])}</td><td class="r${r[4]>r[5]?' w':''}">${esc(r[2])}</td><td class="c">${r[4]} – ${r[5]}</td><td class="${r[5]>r[4]?'w':''}">${esc(r[6])}</td></tr>`).join("");
-cnt.textContent=rows.length+" match"+(rows.length>1?"s":"");}
+cnt.textContent=rows.length+" match"+(rows.length>1?"s":"");fiche(v);}
+function fiche(v){const el=document.getElementById("fiche"),x=F[v];if(!x){el.innerHTML="";return}
+const pf=x.forme.map(r=>`<i class="${r==="V"?"v":r==="N"?"n":"d"}">${r}</i>`).join("");
+const face=x.face.length?`<h3>Face à Seven Wonderz United</h3><p class="sub" style="margin:0 0 6px">Lieu et score du point de vue de SWU</p><ul class="plain">${x.face.map(f=>`<li>${esc(f[0])} · ${esc(f[4])} · ${f[1]?`<b>${f[2]}–${f[3]}</b>`:"à jouer"}</li>`).join("")}</ul>`:"";
+el.innerHTML=`<div class="fiche"><h3>${esc(x.nom)} · ${x.rang}e, ${x.pts} pts</h3><div class="fg">
+<div><span>Bilan</span>${x.g} G · ${x.n} N · ${x.p} P${x.forf?` · ${x.forf} forfait${x.forf>1?"s":""}`:""}</div>
+<div><span>Buts</span>${x.bp} marqués · ${x.bc} encaissés · ${x.sansenc} sans encaisser</div>
+<div><span>Points par match</span>${x.ppm} · projection ${x.proj} · max ${x.max}</div>
+<div><span>Forme</span><span class="fm">${pf}</span> ${esc(x.serie)}</div>
+<div><span>Calendrier restant</span>${esc(x.cal)}</div></div>${face}</div>`}
 f.addEventListener("change",draw);draw();
 """
 
